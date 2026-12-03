@@ -63,7 +63,7 @@ void initialize() {
       {"Match\n\nMatch Autos", match},
       {"Skills\n\nSkills Autos.", skills},
       {"Testing\n\nTests for Autos", testing},
-      {"Drive and Turn\n\nDrive forward, turn, come back", drive_and_turn},
+      {"Testing 2\n\nMore tests for autos", testing2},
       {"Drive and Turn\n\nSlow down during drive", wait_until_change_speed},
       {"Swing Turn\n\nSwing in an 'S' curve", swing_example},
       {"Motion Chaining\n\nDrive forward, turn, and come back, but blend everything together :D", motion_chaining},
