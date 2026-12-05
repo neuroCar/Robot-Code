@@ -274,11 +274,10 @@ void opcontrol() {
     }
 
     if (master.get_digital_new_press(DIGITAL_A)) {
-      lift.move_absolute(LiftLevels[level], 90);
-      ++level;
-    } else if (master.get_digital_new_press(DIGITAL_B)) {
-      level = 0;
-      lift.move_absolute(LiftLevels[0], 90);
+      lift.move_absolute(0, 127);
+      pros::delay(500);
+	    lift.move_relative(830, 127);
+	    pros::delay(250);
     }
 
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME

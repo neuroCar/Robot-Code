@@ -12,9 +12,11 @@ inline ez::Piston claw('A');
 inline pros::Motor toggle(13);
 inline double LiftLevels[] = {
     0.00,
-    1400.00,
+    1060.00,
     1800.00,
     2400.00,
-    2180.00,
-    2220.00
+    4800.00,
+    4800.00,
+    4800.00,
+    4800.00
 };

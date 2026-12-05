@@ -5,6 +5,7 @@ void default_constants();
 void turn(okapi::QLength target);
 void move(okapi::QLength target);
 void score();
+void lifting(int target_height);
 
 void drive_example();
 void turn_example();
