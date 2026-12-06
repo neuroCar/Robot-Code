@@ -11,6 +11,11 @@ const int TURN_SPEED = 90;
 const int LIFT_SPEED = 127;
 const int SWING_SPEED = 110;
 
+const int SCORE_DELAYS[] = {
+	250,
+	500
+};
+
 ///
 // Constants
 ///
@@ -61,12 +66,12 @@ void move(okapi::QLength target) {
 	chassis.pid_wait_quick_chain();
 }
 
-void score() {
-	pros::delay(250);
+void score(int delay) {
+	pros::delay(100);
 	lift.move_absolute(0, TURN_SPEED);
-	pros::delay(750);
+	pros::delay(SCORE_DELAYS[delay]);
 	claw.set(false);
-	pros::delay(1000);
+	pros::delay(100);
 }
 
 void lifting(int target_height) {
@@ -95,28 +100,29 @@ void turn_example() {
 // Wait Until and Changing Max Speed
 ///
 void wait_until_change_speed() {
-	// pid_wait_until will wait until the robot gets to a desired position
+	lift.move_relative(360, TURN_SPEED);
+	// // pid_wait_until will wait until the robot gets to a desired position
 
-	// When the robot gets to 6 inches slowly, the robot will travel the remaining distance at full speed
-	chassis.pid_drive_set(24_in, 30, true);
-	chassis.pid_wait_until(6_in);
-	chassis.pid_speed_max_set(DRIVE_SPEED);  // After driving 6 inches at 30 speed, the robot will go the remaining distance at DRIVE_SPEED
-	chassis.pid_wait();
+	// // When the robot gets to 6 inches slowly, the robot will travel the remaining distance at full speed
+	// chassis.pid_drive_set(24_in, 30, true);
+	// chassis.pid_wait_until(6_in);
+	// chassis.pid_speed_max_set(DRIVE_SPEED);  // After driving 6 inches at 30 speed, the robot will go the remaining distance at DRIVE_SPEED
+	// chassis.pid_wait();
 
-	chassis.pid_turn_set(45_deg, TURN_SPEED);
-	chassis.pid_wait();
+	// chassis.pid_turn_set(45_deg, TURN_SPEED);
+	// chassis.pid_wait();
 
-	chassis.pid_turn_set(-45_deg, TURN_SPEED);
-	chassis.pid_wait();
+	// chassis.pid_turn_set(-45_deg, TURN_SPEED);
+	// chassis.pid_wait();
 
-	chassis.pid_turn_set(0_deg, TURN_SPEED);
-	chassis.pid_wait();
+	// chassis.pid_turn_set(0_deg, TURN_SPEED);
+	// chassis.pid_wait();
 
-	// When the robot gets to -6 inches slowly, the robot will travel the remaining distance at full speed
-	chassis.pid_drive_set(-24_in, 30, true);
-	chassis.pid_wait_until(-6_in);
-	chassis.pid_speed_max_set(DRIVE_SPEED);  // After driving 6 inches at 30 speed, the robot will go the remaining distance at DRIVE_SPEED
-	chassis.pid_wait();
+	// // When the robot gets to -6 inches slowly, the robot will travel the remaining distance at full speed
+	// chassis.pid_drive_set(-24_in, 30, true);
+	// chassis.pid_wait_until(-6_in);
+	// chassis.pid_speed_max_set(DRIVE_SPEED);  // After driving 6 inches at 30 speed, the robot will go the remaining distance at DRIVE_SPEED
+	// chassis.pid_wait();
 }
 
 ///
@@ -645,9 +651,9 @@ void testing() {
 	turn(180_deg);
 
 	// Toggles
-	move(18_in);
+	move(19_in);
 	move(-10_in);
-	move(16_in);
+	move(17_in);
 
 	// Head to goal
 	move(-14_in);
@@ -655,23 +661,20 @@ void testing() {
 
 	// Score preload
 	move(-23_in);
-	score();
+	score(0);
 
 	// Leave preload
 	move(10_in);
 	turn(90_deg);
 
 	// Move towards center instead of wall
-	move(-9_in);
+	move(-8_in);
 	turn(-90_deg);
 
 	// Move and turn towards pin + cup
 	move (-27_in);
 	pros::delay(100);
 	turn(-45_deg);
-	pros::delay(500);
-	lift.move_relative(820, TURN_SPEED);
-	pros::delay(500);
 
 	// Grab pin and cup
 	move(-10_in);
@@ -688,7 +691,7 @@ void testing() {
 	move(-24_in);
 
 	// Score
-	score();
+	score(1);
 
 	for (int i=3; i<7; ++i) {
 		// Leave goal and head towards matchloader
@@ -701,30 +704,26 @@ void testing() {
 		move(-3_in);
 		pros::delay(100);
 		turn(-90_deg);
-		pros::delay(500);
-		lift.move_relative(820, TURN_SPEED);
-		pros::delay(500);
-		move(-7_in);
+		move(-8_in);
 		pros::delay(100);
 
 		// Grab matchload
 		claw.set(true);
 		pros::delay(1000);
 		move(7_in);
-		pros::delay(500);
-		lift.move_relative(LiftLevels[i], TURN_SPEED);
-		pros::delay(500);
 
 		turn(90_deg);
 		pros::delay(100);
-		move(-4_in);
+		move(-6_in);
 		pros::delay(100);
 		turn(90_deg);
-		pros::delay(100);
+		pros::delay(200);
+		lift.move_relative(4080, TURN_SPEED);
+		pros::delay(500);
 		move(-16.5_in);
 		pros::delay(100);
 
-		score();
+		score(1);
 	}
 
 	// Go towards the center
@@ -738,15 +737,15 @@ void testing() {
 void testing2() {
 	// Setup
 	lift.move_absolute(0, TURN_SPEED);
-	pros::delay(500);
+	pros::delay(100);
 	lift.move_relative(LiftLevels[1], TURN_SPEED);
 	move(10_in);
 	turn(180_deg);
 
 	// Toggles
-	move(18_in);
+	move(19_in);
 	move(-10_in);
-	move(17_in);
+	move(18_in);
 
 	// Head to goal
 	move(-14_in);
@@ -754,32 +753,30 @@ void testing2() {
 
 	// Score preload
 	move(-23_in);
-	score();
+	score(0);
 
 	// Leave preload
-	move(10_in);
+	move(10.5_in);
 	turn(46_deg);
 	pros::delay(100);
 
 	// Move towards center instead of wall
-	move(-24_in);
+	move(-20_in);
 	pros::delay(100);
 	claw.set(true);
 	pros::delay(100);
-	move(-4_in);
+	lift.move_relative(LiftLevels[2], TURN_SPEED);
+	pros::delay(100);
+	move(-5_in);
 	pros::delay(100);
 	turn(-135_deg);
 
 	// =====================
 	// Pin + cup near center
 	// =====================
-
-	pros::delay(500);
-	lift.move_relative(LiftLevels[2], TURN_SPEED);
-	pros::delay(250);
 	move(-18_in);
 
-	score();
+	score(1);
 
 	// ===
 	// End
