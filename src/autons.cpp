@@ -55,7 +55,7 @@ void default_constants() {
 }
 
 void turn(okapi::QAngle target) {
-	chassis.pid_turn_relative_set(target, TURN_SPEED);
+	chassis.pid_turn_set(target, TURN_SPEED);
 	chassis.pid_wait_quick_chain();
 }
 
@@ -70,13 +70,9 @@ void score(int delay) {
 	pros::delay(100);
 	lift.move_absolute(0, TURN_SPEED);
 	pros::delay(SCORE_DELAYS[delay]);
-	claw.set(false);
+	claw.move(-127);
 	pros::delay(100);
-}
-
-void lifting(int target_height) {
-	double lift_amount = target_height*90;
-	lift.move_relative(lift_amount, TURN_SPEED);
+	claw.move(0);
 }
 
 ///
@@ -100,7 +96,7 @@ void turn_example() {
 // Wait Until and Changing Max Speed
 ///
 void wait_until_change_speed() {
-	lift.move_relative(360, TURN_SPEED);
+	lift.move_absolute(360, TURN_SPEED);
 	// // pid_wait_until will wait until the robot gets to a desired position
 
 	// // When the robot gets to 6 inches slowly, the robot will travel the remaining distance at full speed
@@ -370,283 +366,10 @@ void measure_offsets() {
 // Make your own autonomous functions here!
 // . . .
 void skills() {
-	lift.move_absolute(0, TURN_SPEED);
-	pros::delay(500);
-	lift.move_relative(LiftLevels[1], TURN_SPEED);
-	toggle.move_relative(-1600, TURN_SPEED);
-	pros::delay(1000);
-
-	///
-	// Preload
-	///
-	chassis.pid_turn_relative_set(18_deg, TURN_SPEED);
-	chassis.pid_drive_set(-26_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-13_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	///
-	// Pin drop off
-	///
-	lift.move_absolute(0, TURN_SPEED);
-	pros::delay(500);
-	claw.set(false);
-	pros::delay(1000);
-
-	chassis.pid_drive_set(8_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(4_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	chassis.pid_turn_relative_set(-40_deg, TURN_SPEED);
-	chassis.pid_wait();
-
-	claw.set(true);
-	chassis.pid_drive_set(-5_in, DRIVE_SPEED, true);
-	chassis.pid_wait();
-
-	claw.set(false);
-	chassis.pid_drive_set(-49.5_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-25.75_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-	
-	///
-	// Grab matchload
-	///
-	claw.set(true);
-	pros::delay(1000);
-	chassis.pid_drive_set(5_in, DRIVE_SPEED, true);
-	chassis.pid_wait();
-	pros::delay(500);
-	lift.move_relative(LiftLevels[1], TURN_SPEED);
-	pros::delay(500);
-
-	chassis.pid_turn_relative_set(145_deg, TURN_SPEED);
-	chassis.pid_wait();
-
-	chassis.pid_drive_set(-5_in, DRIVE_SPEED, true);
-	chassis.pid_wait();
-
-	lift.move_relative(LiftLevels[2], TURN_SPEED);
-	pros::delay(500);
-	
-	///
-	// matchload dropoff
-	///
-	chassis.pid_drive_set(-16_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-8_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	chassis.pid_turn_relative_set(35_deg, TURN_SPEED);
-	chassis.pid_wait();
-	chassis.pid_drive_set(-10_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-5_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	lift.move_absolute(0, TURN_SPEED);
-	pros::delay(500);
-	claw.set(false);
-	pros::delay(1000);
-
-	for (int i=2; i<5; ++i) {
-		chassis.pid_drive_set(10_in, DRIVE_SPEED, true);
-		chassis.pid_wait_until(5_in);
-		chassis.pid_speed_max_set(30);
-		chassis.pid_wait();
-
-		chassis.pid_turn_relative_set(-215_deg, TURN_SPEED);
-		chassis.pid_wait();
-
-		chassis.pid_drive_set(-19.5_in, DRIVE_SPEED, true);
-		chassis.pid_wait_until(-9.75_in);
-		chassis.pid_speed_max_set(30);
-		chassis.pid_wait();
-
-		chassis.pid_turn_relative_set(33_deg, TURN_SPEED);
-		chassis.pid_wait();
-
-		chassis.pid_drive_set(-5_in, DRIVE_SPEED, true);
-		chassis.pid_wait_until(-2.5_in);
-		chassis.pid_speed_max_set(30);
-		chassis.pid_wait();
-
-		claw.set(true);
-		pros::delay(1000);
-		chassis.pid_drive_set(5_in, DRIVE_SPEED, true);
-		chassis.pid_wait();
-		pros::delay(500);
-		lift.move_relative(LiftLevels[1], TURN_SPEED);
-		pros::delay(500);
-
-		chassis.pid_turn_relative_set(145_deg, TURN_SPEED);
-		chassis.pid_wait();
-
-		chassis.pid_drive_set(-5_in, DRIVE_SPEED, true);
-		chassis.pid_wait();
-
-		lift.move_relative(6000, TURN_SPEED);
-		pros::delay(500);
-		chassis.pid_drive_set(-5_in, DRIVE_SPEED, true);
-		chassis.pid_wait();
-		pros::delay(500);
-
-		chassis.pid_drive_set(-12_in, DRIVE_SPEED, true);
-		chassis.pid_wait_until(-6_in);
-		chassis.pid_speed_max_set(30);
-		chassis.pid_wait();
-
-		chassis.pid_turn_relative_set(35_deg, TURN_SPEED);
-		chassis.pid_wait();
-		chassis.pid_drive_set(-10_in, DRIVE_SPEED, true);
-		chassis.pid_wait_until(-5_in);
-		chassis.pid_speed_max_set(30);
-		chassis.pid_wait();
-
-		lift.move_absolute(LiftLevels[0], TURN_SPEED);
-		pros::delay(1000);
-		claw.set(false);
-		pros::delay(1000);
-	}
-	chassis.pid_drive_set(10_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(5_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	chassis.pid_turn_relative_set(315_deg, TURN_SPEED);
-	chassis.pid_wait();
-
-	chassis.pid_drive_set(-44_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-22_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-	pros::delay(10000);
-}
-
-void match() {
-	lift.move_absolute(LiftLevels[0], LIFT_SPEED);
-	pros::delay(500);
-	lift.move_relative(LiftLevels[1], LIFT_SPEED);
-	toggle.move_relative(-2200, TURN_SPEED);
-	pros::delay(1500);
-
-	///
-	// Preload
-	///
-	chassis.pid_turn_relative_set(20_deg, TURN_SPEED);
-	chassis.pid_drive_set(-26_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-13_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	///
-	// Pin drop off
-	///
-	lift.move_absolute(LiftLevels[0], LIFT_SPEED);
-	// pros::delay(500);
-	claw.set(false);
-	pros::delay(250);
-
-	chassis.pid_drive_set(8_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(4_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	chassis.pid_turn_relative_set(-40_deg, TURN_SPEED);
-	chassis.pid_wait();
-
-	claw.set(true);
-	chassis.pid_drive_set(-5_in, DRIVE_SPEED, true);
-	chassis.pid_wait();
-
-	claw.set(false);
-	chassis.pid_drive_set(-22_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-11_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	chassis.pid_turn_relative_set(47_deg, TURN_SPEED);
-	chassis.pid_wait();
-
-	chassis.pid_drive_set(-5.5_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-2.75_in);
-	chassis.pid_speed_max_set(15);
-	chassis.pid_wait();
-
-	claw.set(true);
-	lift.move_absolute(LiftLevels[2], LIFT_SPEED);
-	pros::delay(500);
-
-	chassis.pid_drive_set(-10_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-5_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	chassis.pid_turn_relative_set(135_deg, TURN_SPEED);
-	chassis.pid_wait();
-
-	chassis.pid_drive_set(-17_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-8.5_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	lift.move_absolute(LiftLevels[0], LIFT_SPEED);
-	claw.set(false);
-	pros::delay(1000);
-
-	chassis.pid_drive_set(14_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(7_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	chassis.pid_turn_relative_set(-50_deg, TURN_SPEED);
-	chassis.pid_wait();
-
-	chassis.pid_drive_set(-11_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-5.5_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	claw.set(true);
-	claw.set(false);
-
-	chassis.pid_drive_set(-12_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-6_in);
-	chassis.pid_speed_max_set(15);
-	chassis.pid_wait();
-
-	claw.set(true);
-	lift.move_relative(LiftLevels[1], LIFT_SPEED);
-
-	chassis.pid_drive_set(-7_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-3.5_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	chassis.pid_turn_relative_set(130_deg, 30);
-	chassis.pid_wait();
-
-	lift.move_absolute(LiftLevels[3], LIFT_SPEED);
-	pros::delay(500);
-
-	chassis.pid_drive_set(-24_in, DRIVE_SPEED, true);
-	chassis.pid_wait_until(-12_in);
-	chassis.pid_speed_max_set(30);
-	chassis.pid_wait();
-
-	lift.move_absolute(LiftLevels[0], LIFT_SPEED);
-	claw.set(false);
-
-	pros::delay(10000);
-}
-
-void testing() {
 	// Setup
 	lift.move_absolute(0, TURN_SPEED);
 	pros::delay(500);
-	lift.move_relative(LiftLevels[1], TURN_SPEED);
+	lift.move_absolute(LiftLevels[1], TURN_SPEED);
 	move(10_in);
 	turn(180_deg);
 
@@ -657,37 +380,37 @@ void testing() {
 
 	// Head to goal
 	move(-14_in);
-	turn(-90_deg);
+	turn(90_deg);
 
 	// Score preload
 	move(-23_in);
 	score(0);
 
-	// Leave preload
+	// Leave goal
 	move(10_in);
-	turn(90_deg);
+	turn(180_deg);
 
 	// Move towards center instead of wall
 	move(-8_in);
-	turn(-90_deg);
+	turn(90_deg);
 
 	// Move and turn towards pin + cup
 	move (-27_in);
 	pros::delay(100);
-	turn(-45_deg);
+	turn(45_deg);
 
 	// Grab pin and cup
 	move(-10_in);
-	claw.set(true);
+	claw.move(127);
 
 	// Lift
 	pros::delay(500);
-	lift.move_relative(LiftLevels[2], TURN_SPEED);
+	lift.move_absolute(LiftLevels[2], TURN_SPEED);
 	pros::delay(250);
 
 	// Move towards goal
 	move(-6_in);
-	turn(-135_deg);
+	turn(-90_deg);
 	move(-24_in);
 
 	// Score
@@ -697,28 +420,28 @@ void testing() {
 		// Leave goal and head towards matchloader
 		move(16.5_in);
 		pros::delay(100);
-		turn(-90_deg);
+		turn(180_deg);
 		pros::delay(100);
-		move(18_in);
+		move(13_in);
+		// pros::delay(100);
+		// move(-3_in);
 		pros::delay(100);
-		move(-3_in);
-		pros::delay(100);
-		turn(-90_deg);
+		turn(90_deg);
 		move(-8_in);
 		pros::delay(100);
 
 		// Grab matchload
-		claw.set(true);
-		pros::delay(1000);
+		claw.move(127);
+		pros::delay(500);
 		move(7_in);
 
-		turn(90_deg);
+		turn(180_deg);
 		pros::delay(100);
 		move(-6_in);
 		pros::delay(100);
-		turn(90_deg);
+		turn(-90_deg);
 		pros::delay(200);
-		lift.move_relative(4080, TURN_SPEED);
+		lift.move_absolute(4080, TURN_SPEED);
 		pros::delay(500);
 		move(-16.5_in);
 		pros::delay(100);
@@ -728,17 +451,17 @@ void testing() {
 
 	// Go towards the center
 	move(10_in);
-	turn(-45_deg);
+	turn(225_deg);
 	move(-30_in);
-	claw.set(true);
+	claw.move(127);
 	pros::delay(10000);
 }
 
-void testing2() {
+void match_base() {
 	// Setup
 	lift.move_absolute(0, TURN_SPEED);
 	pros::delay(100);
-	lift.move_relative(LiftLevels[1], TURN_SPEED);
+	lift.move_absolute(LiftLevels[1], TURN_SPEED);
 	move(10_in);
 	turn(180_deg);
 
@@ -749,27 +472,27 @@ void testing2() {
 
 	// Head to goal
 	move(-14_in);
-	turn(-90_deg);
+	turn(90_deg);
 
 	// Score preload
 	move(-23_in);
 	score(0);
 
-	// Leave preload
+	// Leave goal
 	move(10.5_in);
-	turn(46_deg);
+	turn(135_deg);
 	pros::delay(100);
 
-	// Move towards center instead of wall
+	// Move towards pin + cup
 	move(-20_in);
 	pros::delay(100);
-	claw.set(true);
+	claw.move(127);
 	pros::delay(100);
-	lift.move_relative(LiftLevels[2], TURN_SPEED);
+	lift.move_absolute(LiftLevels[2], TURN_SPEED);
 	pros::delay(100);
 	move(-5_in);
 	pros::delay(100);
-	turn(-135_deg);
+	turn(0_deg);
 
 	// =====================
 	// Pin + cup near center
@@ -798,7 +521,7 @@ void testing2() {
 
 	// Lift
 	pros::delay(500);
-	lift.move_relative(LiftLevels[2], TURN_SPEED);
+	lift.move_absolute(LiftLevels[2], TURN_SPEED);
 	pros::delay(250);
 
 	// Move towards goal
@@ -813,4 +536,24 @@ void testing2() {
 	// ===
 	// End
 	// ===
+}
+
+void right_match() {
+	match_base();
+}
+
+void left_match() {
+	chassis.odom_x_flip();
+	chassis.odom_theta_flip();
+	match_base();
+}
+
+void testing() {
+	set_lift(500);
+	pros::delay(1000);
+	set_lift(0);
+}
+
+void testing2() {
+	return;
 }

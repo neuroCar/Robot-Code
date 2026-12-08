@@ -5,7 +5,7 @@
 // https://ez-robotics.github.io/EZ-Template/
 /////
 
-int level = 1;
+bool manualLift = true;
 
 // Chassis constructor
 ez::Drive chassis(
@@ -60,14 +60,15 @@ void initialize() {
 
   // Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
-      {"Match\n\nMatch Autos", match},
+      {"Right Match Autos\n\n(Main) Match Autos", right_match},
+      {"Left Match Autos\n\nMatch Autos", left_match},
       {"Skills\n\nSkills Autos.", skills},
       {"Testing\n\nTests for Autos", testing},
       {"Testing 2\n\nMore tests for autos", testing2},
-      {"Drive and Turn\n\nSlow down during drive", wait_until_change_speed},
-      {"Swing Turn\n\nSwing in an 'S' curve", swing_example},
-      {"Motion Chaining\n\nDrive forward, turn, and come back, but blend everything together :D", motion_chaining},
-      {"Combine all 3 movements", combining_movements},
+      // {"Drive and Turn\n\nSlow down during drive", wait_until_change_speed},
+      // {"Swing Turn\n\nSwing in an 'S' curve", swing_example},
+      // {"Motion Chaining\n\nDrive forward, turn, and come back, but blend everything together :D", motion_chaining},
+      // {"Combine all 3 movements", combining_movements},
       {"Interference\n\nAfter driving forward, robot performs differently if interfered or not", interfered_example},
       {"Simple Odom\n\nThis is the same as the drive example, but it uses odom instead!", odom_drive_example},
       {"Pure Pursuit\n\nGo to (0, 30) and pass through (6, 10) on the way.  Come back to (0, 0)", odom_pure_pursuit_example},
@@ -82,7 +83,8 @@ void initialize() {
   ez::as::initialize();
   master.rumble(chassis.drive_imu_calibrated() ? "." : "---");
   lift.set_brake_mode(MOTOR_BRAKE_HOLD);
-  claw.set(true);
+  lift.tare_position();
+  liftPID.exit_condition_set(80, 50, 300, 150, 500, 500);
 }
 
 /**
@@ -106,6 +108,16 @@ void disabled() {
 void competition_initialize() {
   // . . .
 }
+
+void lift_task() {
+	pros::delay(2000);
+	while (true) {
+		lift.move(liftPID.compute(lift.get_position()));
+
+		pros::delay(ez::util::DELAY_TIME);
+	}
+}
+pros::Task Lift_Task(lift_task);
 
 /**
  * Runs the user autonomous code. This function will be started in its own task
@@ -262,22 +274,27 @@ void opcontrol() {
     // Put more user control code here!
     // . . .
     
-    claw.button_toggle(master.get_digital(DIGITAL_L2));
+    // claw.button_toggle(master.get_digital(DIGITAL_L2));
+
+    if (master.get_digital(DIGITAL_L1)) {
+      claw.move(127);
+    } else if (master.get_digital(DIGITAL_L2)) {
+      claw.move(-127);
+    } else {
+      claw.move(0);
+    }
+
+    if (master.get_digital_new_press(DIGITAL_X)) {
+      manualLift = false;
+      liftPID.target_set(500);
+    }
 
     if (master.get_digital(DIGITAL_R1)) {
       lift.move(127);
-    } else if (master.get_digital(DIGITAL_R2) && (lift.get_position() > 1)) {
+    } else if (master.get_digital(DIGITAL_R2)) {
       lift.move(-127);
-    } else {
+    } else if (manualLift) {
       lift.move(0);
-      lift.brake();
-    }
-
-    if (master.get_digital_new_press(DIGITAL_A)) {
-      lift.move_absolute(0, 127);
-      pros::delay(500);
-	    lift.move_relative(830, 127);
-	    pros::delay(250);
     }
 
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
