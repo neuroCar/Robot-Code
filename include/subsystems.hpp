@@ -5,6 +5,8 @@
 
 extern Drive chassis;
 
+inline bool manualLift = true;
+
 // Your motors, sensors, etc. should go here.  Below are examples
 
 inline pros::MotorGroup lift({8, -6}, pros::v5::MotorGears::blue, pros::v5::MotorUnits::rotations);
