@@ -5,6 +5,8 @@
 // https://ez-robotics.github.io/EZ-Template/
 /////
 
+bool claw_pos = true;
+
 // Chassis constructor
 ez::Drive chassis(
     // These are your drive motors, the first motor is used for sensing!
@@ -82,7 +84,6 @@ void initialize() {
   master.rumble(chassis.drive_imu_calibrated() ? "." : "---");
   lift.set_brake_mode(MOTOR_BRAKE_HOLD);
   lift.tare_position();
-  liftPID.exit_condition_set(80, 50, 300, 150, 500, 500);
 }
 
 /**
@@ -106,16 +107,6 @@ void disabled() {
 void competition_initialize() {
   // . . .
 }
-
-void lift_task() {
-	pros::delay(2000);
-	while (true) {
-		lift.move(liftPID.compute(lift.get_position()));
-
-		pros::delay(ez::util::DELAY_TIME);
-	}
-}
-pros::Task Lift_Task(lift_task);
 
 /**
  * Runs the user autonomous code. This function will be started in its own task
@@ -274,6 +265,13 @@ void opcontrol() {
     
     // claw.button_toggle(master.get_digital(DIGITAL_L2));
 
+    while (claw_pos) {
+      claw.move(-127);
+      if (master.get_digital(DIGITAL_B)) {
+        claw_pos = false;
+    }
+  }
+
     if (master.get_digital(DIGITAL_L1)) {
       claw.move(127);
     } else if (master.get_digital(DIGITAL_L2)) {
@@ -282,16 +280,11 @@ void opcontrol() {
       claw.move(0);
     }
 
-    if (master.get_digital_new_press(DIGITAL_X)) {
-      manualLift = false;
-      liftPID.target_set(500);
-    }
-
     if (master.get_digital(DIGITAL_R1)) {
       lift.move(127);
-    } else if (master.get_digital(DIGITAL_R2)) {
+    } else if (master.get_digital(DIGITAL_R2) && (lift.get_position() > 1)) {
       lift.move(-127);
-    } else if (manualLift) {
+    } else {
       lift.move(0);
     }
 

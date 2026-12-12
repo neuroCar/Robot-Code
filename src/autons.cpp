@@ -6,14 +6,14 @@
 /////
 
 // These are out of 127
-const int DRIVE_SPEED = 60;
+const int DRIVE_SPEED = 100;
 const int TURN_SPEED = 90;
 const int LIFT_SPEED = 127;
 const int SWING_SPEED = 110;
 
 const int SCORE_DELAYS[] = {
-	250,
-	500
+	500,
+	750
 };
 
 ///
@@ -61,18 +61,27 @@ void turn(okapi::QAngle target) {
 
 void move(okapi::QLength target) {
 	chassis.pid_drive_set(target, DRIVE_SPEED, true);
-	chassis.pid_wait_until(target/2);
+	chassis.pid_wait_until(target/4);
 	chassis.pid_speed_max_set(30);
 	chassis.pid_wait_quick_chain();
+}
+
+void score_preload(int delay) {
+	pros::delay(100);
+	lift.move_absolute(0, TURN_SPEED);
+	pros::delay(SCORE_DELAYS[delay]);
+	claw.move(-127);
+	pros::delay(750);
+	claw.move(0);
 }
 
 void score(int delay) {
 	pros::delay(100);
 	lift.move_absolute(0, TURN_SPEED);
-	pros::delay(SCORE_DELAYS[delay]);
+	pros::delay(500);
 	claw.move(-127);
-	pros::delay(100);
-	claw.move(0);
+	pros::delay(250);
+	move(2_in);
 }
 
 ///
@@ -366,6 +375,7 @@ void measure_offsets() {
 // Make your own autonomous functions here!
 // . . .
 void skills() {
+	claw.move(127);
 	// Setup
 	lift.move_absolute(0, TURN_SPEED);
 	pros::delay(500);
@@ -379,29 +389,40 @@ void skills() {
 	move(17_in);
 
 	// Head to goal
-	move(-14_in);
+	move(-13_in);
 	turn(90_deg);
 
 	// Score preload
 	move(-23_in);
-	score(0);
+	score_preload(0);
 
 	// Leave goal
-	move(10_in);
-	turn(180_deg);
+	move(14_in);
+	turn(135_deg);
+	pros::delay(100);
 
-	// Move towards center instead of wall
-	move(-8_in);
+	// Move towards pin + cup
+	claw.move(127);
+	move(-22_in);
+	pros::delay(100);
+	lift.move_absolute(LiftLevels[2], TURN_SPEED);
+	pros::delay(100);
+	move(-5_in);
+	pros::delay(100);
+	turn(0_deg);
+	move(-18_in);
+
+	score(1);
+
+	move(5_in);
 	turn(90_deg);
 
-	// Move and turn towards pin + cup
-	move (-27_in);
-	pros::delay(100);
+	move(-1_in);
 	turn(45_deg);
 
 	// Grab pin and cup
-	move(-10_in);
 	claw.move(127);
+	move(-14_in);
 
 	// Lift
 	pros::delay(500);
@@ -416,51 +437,51 @@ void skills() {
 	// Score
 	score(1);
 
-	for (int i=3; i<7; ++i) {
+	for (int i=3; i<6; ++i) {
 		// Leave goal and head towards matchloader
-		move(16.5_in);
-		pros::delay(100);
+		move(14.5_in);
 		turn(180_deg);
-		pros::delay(100);
-		move(13_in);
-		// pros::delay(100);
-		// move(-3_in);
-		pros::delay(100);
+
+		move(20_in);
+
+		move(-3_in);
 		turn(90_deg);
+
+		claw.move(127);
 		move(-8_in);
-		pros::delay(100);
 
 		// Grab matchload
-		claw.move(127);
 		pros::delay(500);
 		move(7_in);
-
 		turn(180_deg);
 		pros::delay(100);
-		move(-6_in);
-		pros::delay(100);
-		turn(-90_deg);
-		pros::delay(200);
-		lift.move_absolute(4080, TURN_SPEED);
-		pros::delay(500);
-		move(-16.5_in);
-		pros::delay(100);
 
+		move(20_in);
+		move(-13_in);
+		turn(-90_deg);
+
+		pros::delay(250);
+		lift.move_absolute(LiftLevels[i], TURN_SPEED);
+		pros::delay(750);
+
+		move(-16.5_in);
 		score(1);
 	}
-
+	
 	// Go towards the center
 	move(10_in);
 	turn(225_deg);
-	move(-30_in);
 	claw.move(127);
+	move(-40_in);
+	claw.move(0);
 	pros::delay(10000);
 }
 
 void match_base() {
+	claw.move(127);
 	// Setup
 	lift.move_absolute(0, TURN_SPEED);
-	pros::delay(100);
+	pros::delay(500);
 	lift.move_absolute(LiftLevels[1], TURN_SPEED);
 	move(10_in);
 	turn(180_deg);
@@ -468,74 +489,57 @@ void match_base() {
 	// Toggles
 	move(19_in);
 	move(-10_in);
-	move(18_in);
+	move(17_in);
 
 	// Head to goal
-	move(-14_in);
+	move(-13_in);
 	turn(90_deg);
 
 	// Score preload
 	move(-23_in);
-	score(0);
+	score_preload(0);
 
 	// Leave goal
-	move(10.5_in);
+	move(14_in);
 	turn(135_deg);
 	pros::delay(100);
 
 	// Move towards pin + cup
-	move(-20_in);
-	pros::delay(100);
 	claw.move(127);
+	move(-22_in);
 	pros::delay(100);
+	// pros::delay(100);
 	lift.move_absolute(LiftLevels[2], TURN_SPEED);
 	pros::delay(100);
 	move(-5_in);
 	pros::delay(100);
 	turn(0_deg);
-
-	// =====================
-	// Pin + cup near center
-	// =====================
 	move(-18_in);
 
 	score(1);
 
-	// ===
-	// End
-	// ===
+	move(5_in);
+	turn(90_deg);
 
-	// ========================
-	// Pin + cup near matchload
-	// ========================
-
-	/*
-	// Move and turn towards pin + cup
-	move (-27_in);
-	pros::delay(100);
-	turn(-45_deg);
+	move(-1_in);
+	turn(45_deg);
 
 	// Grab pin and cup
-	move(-10_in);
-	claw.set(true);
+	claw.move(127);
+	move(-14_in);
 
 	// Lift
 	pros::delay(500);
-	lift.move_absolute(LiftLevels[2], TURN_SPEED);
+	lift.move_absolute(LiftLevels[3], TURN_SPEED);
 	pros::delay(250);
 
 	// Move towards goal
 	move(-6_in);
-	turn(-135_deg);
+	turn(-90_deg);
 	move(-24_in);
 
 	// Score
-	score();
-	*/
-
-	// ===
-	// End
-	// ===
+	score(1);
 }
 
 void right_match() {
@@ -549,9 +553,9 @@ void left_match() {
 }
 
 void testing() {
-	set_lift(500);
+	// set_lift(500);
 	pros::delay(1000);
-	set_lift(0);
+	// set_lift(0);
 }
 
 void testing2() {
